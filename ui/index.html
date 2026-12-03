@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>The Last Dance</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=DM+Sans:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="art" viewBox="0 0 1100 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0714"/><stop offset="0.45" stop-color="#1D0E2C"/>
+      <stop offset="0.65" stop-color="#4A1A38"/><stop offset="0.74" stop-color="#9A3C48"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#F3E6CF" stop-opacity="0.45"/><stop offset="1" stop-color="#F3E6CF" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1100" height="680" fill="url(#sky)"/>
+  <g fill="#F3E6CF">
+    <rect x="420" y="80" width="3" height="3" opacity=".7"/><rect x="520" y="140" width="2" height="2" opacity=".5"/>
+    <rect x="640" y="60" width="3" height="3" opacity=".8"/><rect x="980" y="120" width="2" height="2" opacity=".6"/>
+    <rect x="1040" y="70" width="3" height="3" opacity=".7"/><rect x="900" y="230" width="2" height="2" opacity=".5"/>
+  </g>
+  <circle cx="800" cy="230" r="170" fill="url(#halo)"/>
+  <rect x="722" y="152" width="156" height="156" fill="#F3E6CF" opacity=".94"/>
+  <g fill="#E4D2B4" opacity=".7">
+    <rect x="744" y="176" width="32" height="32"/><rect x="806" y="206" width="32" height="32"/>
+    <rect x="776" y="272" width="32" height="16"/><rect x="846" y="170" width="16" height="16"/>
+  </g>
+  <g fill="#CBB8E0" opacity=".16">
+    <rect x="560" y="110" width="110" height="16"/><rect x="582" y="96" width="54" height="14"/>
+    <rect x="940" y="170" width="90" height="14"/><rect x="960" y="156" width="44" height="14"/>
+  </g>
+  <path d="M0 470V440H60V420H130V446H200V430H280V458H380V440H470V470H1100V440H1160V470Z" fill="#2A1236"/>
+  <path d="M760 470V450H830V436H900V444H980V430H1100V470Z" fill="#3A2230"/>
+  <g fill="#2F5A45"><rect x="760" y="450" width="70" height="6"/><rect x="830" y="436" width="70" height="6"/><rect x="900" y="444" width="80" height="6"/><rect x="980" y="430" width="120" height="6"/></g>
+  <rect x="1000" y="384" width="12" height="46" fill="#4A2C1C"/><rect x="976" y="358" width="60" height="28" fill="#234F3E"/><rect x="988" y="338" width="36" height="24" fill="#2B5E49"/>
+  <rect x="1070" y="396" width="12" height="34" fill="#4A2C1C"/><rect x="1050" y="374" width="52" height="26" fill="#234F3E"/><rect x="1060" y="358" width="32" height="20" fill="#2B5E49"/>
+</svg>
+<div class="floor"><div></div></div>
+
+<main>
+  <div class="top">
+    <span class="pill"><i id="dot" class="off"></i><b id="status">VERIFICANDO...</b></span>
+    <nav class="tabs" aria-label="Principal">
+      <button class="tab on" data-view="play">JOGAR</button>
+      <button class="tab" data-view="news">NOVIDADES</button>
+      <button class="tab" data-view="mods">MODS</button>
+      <button class="tab" data-view="config">CONFIGURAÇÕES</button>
+    </nav>
+    <span id="nick" class="nick"></span>
+  </div>
+
+  <section id="news" class="panel" hidden>
+    <h2>Novidades</h2>
+    <div id="newsList" class="list"></div>
+  </section>
+
+  <section id="mods" class="panel" hidden>
+    <h2>Mods do servidor</h2>
+    <div id="modsList" class="list"></div>
+  </section>
+
+  <section id="config" class="panel" hidden>
+    <h2>Configurações</h2>
+    <div class="list cfg">
+      <div class="row">
+        <label for="ram">Memória para o jogo</label>
+        <b id="ramLabel">4 GB</b>
+        <input id="ram" type="range" min="2" max="16" step="1" value="4">
+      </div>
+      <div class="row">
+        <label for="closeOnLaunch">Esconder o launcher enquanto joga</label>
+        <input id="closeOnLaunch" type="checkbox" class="switch">
+      </div>
+      <div class="row">
+        <label for="autoUpdate">Atualizar mods antes de cada partida</label>
+        <input id="autoUpdate" type="checkbox" class="switch">
+      </div>
+    </div>
+  </section>
+
+  <section id="play" class="hero">
+    <p class="eyebrow">Temporada final</p>
+    <h1><span>The Last</span><strong>DANCE</strong></h1>
+    <p class="sub">Uma última noite no servidor. Entre quando o salão abrir.</p>
+    <div class="actions">
+      <button id="login" class="ghost">ENTRAR COM MICROSOFT</button>
+      <button id="play" class="play" disabled>JOGAR</button>
+    </div>
+    <div id="barwrap" class="bar" hidden><div id="bar"></div></div>
+    <p id="msg" class="msg"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

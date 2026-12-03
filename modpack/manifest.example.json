@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "mods/fabric-api-EXEMPLO.jar",
+      "url": "https://exemplo.com/last-dance/mods/fabric-api-EXEMPLO.jar",
+      "sha1": "SHA1_DO_ARQUIVO",
+      "name": "Fabric API",
+      "desc": "Base exigida pela maioria dos mods Fabric",
+      "required": true
+    }
+  ]
+}
