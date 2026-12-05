@@ -157,8 +157,13 @@ async fn run(app: &AppHandle, client: &reqwest::Client) -> Result<(), String> {
 
     let cfg = settings::load(app);
     if cfg.auto_update || !game_dir.join("mods").exists() {
-        stage(app, "sync", "Verificando mods e recursos");
-        modpack::sync(app, client, &game_dir).await?;
+        if modpack::available(client).await {
+            stage(app, "sync", "Verificando mods e recursos");
+            modpack::sync(app, client, &game_dir).await?;
+        } else {
+            // Manifesto fora do ar ou ainda não configurado: abre o jogo com o que já existe.
+            stage(app, "sync", "Modpack indisponível, abrindo o jogo sem sincronizar");
+        }
     }
 
     stage(app, "install", "Instalando Minecraft e Fabric (pode demorar na primeira vez)");

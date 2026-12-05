@@ -50,6 +50,11 @@ async fn fetch(client: &reqwest::Client) -> Result<Manifest, String> {
         .map_err(err)
 }
 
+/// O manifesto do modpack está no ar? (Se não estiver, o launcher abre o jogo sem sincronizar.)
+pub async fn available(client: &reqwest::Client) -> bool {
+    fetch(client).await.is_ok()
+}
+
 /// Lista os mods do manifesto para a interface.
 pub async fn list(client: &reqwest::Client) -> Result<Vec<ModInfo>, String> {
     Ok(fetch(client)
