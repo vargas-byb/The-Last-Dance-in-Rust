@@ -91,12 +91,13 @@ fn sha1_hex(bytes: &[u8]) -> String {
     hex::encode(Sha1::digest(bytes))
 }
 
-/// Baixa só o que falta ou mudou e apaga .jar de mods/ que não estão no manifesto.
+/// Baixa só o que falta ou mudou e apaga .jar de mods/ que não estão no manifesto
+/// (os mods que o jogador instalou pelo Modrinth ficam).
 pub async fn sync(app: &AppHandle, client: &reqwest::Client, game_dir: &Path) -> Result<(), String> {
     let manifest = fetch(client).await?;
 
     let total = manifest.files.len();
-    let mut keep: HashSet<PathBuf> = HashSet::new();
+    let mut keep: HashSet<PathBuf> = crate::modrinth::keep_paths(app, game_dir);
 
     for (i, f) in manifest.files.iter().enumerate() {
         let dest = safe(game_dir, &f.path)?;
