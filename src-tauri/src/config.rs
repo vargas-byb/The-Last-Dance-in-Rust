@@ -1,7 +1,7 @@
 // Edite estes valores para o seu servidor.
 
 /// Endereço do servidor (usado só para mostrar online/jogadores).
-pub const SERVER_HOST: &str = "play.exemplo.com";
+pub const SERVER_HOST: &str = "atelas.dev.br";
 pub const SERVER_PORT: u16 = 25565;
 
 /// Versão do Minecraft e do Fabric Loader que o servidor usa.

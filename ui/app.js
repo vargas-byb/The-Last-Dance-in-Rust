@@ -10,13 +10,15 @@ const bar = (pct) => {
   $("barwrap").hidden = pct == null;
   if (pct != null) $("bar").style.width = pct + "%";
 };
-const playLabel = (t) => ($("play").textContent = t);
+const playLabel = (t) => ($("playBtn").textContent = t);
 
 function renderAccount(acc) {
   logged = !!acc;
-  $("nick").textContent = acc ? acc.username : "";
-  $("login").hidden = logged;
-  $("play").disabled = !logged || busy;
+  $("nick").textContent = acc ? acc.username + (acc.offline ? " (offline)" : "") : "";
+  $("accts").hidden = logged;
+  if (logged) $("offlineForm").hidden = true;
+  $("logout").hidden = !logged;
+  $("playBtn").disabled = !logged || busy;
 }
 
 async function refreshStatus() {
@@ -35,10 +37,36 @@ $("login").onclick = async () => {
   }
 };
 
-$("play").onclick = async () => {
+$("offlineBtn").onclick = () => {
+  $("offlineForm").hidden = false;
+  $("offlineNick").focus();
+};
+
+$("offlineForm").onsubmit = async (ev) => {
+  ev.preventDefault();
+  try {
+    renderAccount(await invoke("offline_login", { name: $("offlineNick").value }));
+    msg("");
+  } catch (e) {
+    msg(String(e));
+  }
+};
+
+$("logout").onclick = async () => {
+  if (busy) return;
+  try {
+    await invoke("logout");
+    renderAccount(null);
+    msg("");
+  } catch (e) {
+    msg(String(e));
+  }
+};
+
+$("playBtn").onclick = async () => {
   if (busy) return;
   busy = true;
-  $("play").disabled = true;
+  $("playBtn").disabled = true;
   playLabel("INSTALANDO");
   bar(0);
   try {
@@ -50,7 +78,7 @@ $("play").onclick = async () => {
   busy = false;
   playLabel("JOGAR");
   bar(null);
-  $("play").disabled = !logged;
+  $("playBtn").disabled = !logged;
 };
 
 listen("stage", (e) => {
@@ -76,6 +104,94 @@ function fill(listId, items, build, emptyText) {
   if (!items.length) box.append(el("p", "empty", emptyText));
   items.forEach((it) => box.append(build(it)));
 }
+
+// ---- Modrinth ----
+const mrMsg = (t) => ($("mrMsg").textContent = t || "");
+const compact = new Intl.NumberFormat("pt-BR", { notation: "compact" });
+let mrInstalled = [];
+let mrHits = [];
+
+function renderMrHits() {
+  fill("mrList", mrHits, (h) => {
+    const d = el("div", "item mr");
+    // Só mostra ícone vindo do CDN do Modrinth.
+    if (h.icon_url && h.icon_url.startsWith("https://cdn.modrinth.com/")) {
+      const img = el("img", "ico");
+      img.src = h.icon_url;
+      img.alt = "";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      d.append(img);
+    }
+    const info = el("div", "info");
+    info.append(
+      el("h3", "", h.title),
+      el("p", "", h.description),
+      el("small", "", `${h.author} · ${compact.format(h.downloads)} downloads`)
+    );
+    const has = mrInstalled.some((i) => i.project_id === h.project_id);
+    const b = el("button", "ghost sm", has ? "INSTALADO" : "INSTALAR");
+    b.disabled = has;
+    b.onclick = () => installMr(h, b);
+    d.append(info, b);
+    return d;
+  }, "Nenhum mod encontrado para esta versão do jogo.");
+}
+
+function renderMrInstalled() {
+  fill("mrInstalled", mrInstalled, (i) => {
+    const d = el("div", "item mr");
+    const info = el("div", "info");
+    info.append(el("h3", "", i.title), el("small", "", i.dep ? `${i.version} · dependência` : i.version));
+    const b = el("button", "ghost sm", "REMOVER");
+    b.onclick = () => removeMr(i, b);
+    d.append(info, b);
+    return d;
+  }, "Nada instalado ainda.");
+}
+
+async function searchMr(text) {
+  mrMsg("Buscando...");
+  try {
+    mrHits = await invoke("modrinth_search", { query: text });
+    mrMsg("");
+    renderMrHits();
+  } catch (e) {
+    mrMsg("Não foi possível buscar: " + e);
+  }
+}
+
+async function installMr(hit, btn) {
+  btn.disabled = true;
+  btn.textContent = "BAIXANDO...";
+  mrMsg(`Instalando ${hit.title}...`);
+  try {
+    mrInstalled = await invoke("modrinth_install", { projectId: hit.project_id });
+    mrMsg(`${hit.title} instalado.`);
+  } catch (e) {
+    mrMsg(String(e));
+  }
+  renderMrInstalled();
+  renderMrHits();
+}
+
+async function removeMr(item, btn) {
+  btn.disabled = true;
+  try {
+    mrInstalled = await invoke("modrinth_remove", { projectId: item.project_id });
+    mrMsg(`${item.title} removido.`);
+  } catch (e) {
+    mrMsg(String(e));
+  }
+  renderMrInstalled();
+  renderMrHits();
+}
+
+$("mrForm").onsubmit = (ev) => {
+  ev.preventDefault();
+  searchMr($("mrQuery").value);
+};
+
 const loaders = {
   async news() {
     const items = await invoke("news");
@@ -94,18 +210,27 @@ const loaders = {
       return d;
     }, "Nenhum mod no manifesto.");
   },
+  async modrinth() {
+    mrInstalled = await invoke("modrinth_installed");
+    renderMrInstalled();
+    await searchMr("");
+    if (!mrHits.length && $("mrMsg").textContent) throw new Error($("mrMsg").textContent);
+  },
 };
+const listOf = { news: "newsList", mods: "modsList", modrinth: "mrList" };
+const views = ["play", "news", "mods", "modrinth", "config"];
+
 document.querySelectorAll(".tab").forEach((t) => {
   t.onclick = async () => {
     const view = t.dataset.view;
     document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
-    ["play", "news", "mods", "config"].forEach((v) => ($(v).hidden = v !== view));
+    views.forEach((v) => ($(v).hidden = v !== view));
     if (loaders[view] && !loaded[view]) {
       try {
         await loaders[view]();
         loaded[view] = true;
       } catch (e) {
-        fill(view + "List", [], () => null, "Não foi possível carregar: " + e);
+        fill(listOf[view], [], () => null, "Não foi possível carregar: " + e);
       }
     }
   };

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Last Dance</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=DM+Sans:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,500&family=DM+Sans:wght@400;500;700&family=Great+Vibes&family=Silkscreen:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -46,9 +46,13 @@
       <button class="tab on" data-view="play">JOGAR</button>
       <button class="tab" data-view="news">NOVIDADES</button>
       <button class="tab" data-view="mods">MODS</button>
+      <button class="tab" data-view="modrinth">MODRINTH</button>
       <button class="tab" data-view="config">CONFIGURAÇÕES</button>
     </nav>
-    <span id="nick" class="nick"></span>
+    <span class="who">
+      <span id="nick" class="nick"></span>
+      <button id="logout" class="link" hidden>SAIR</button>
+    </span>
   </div>
 
   <section id="news" class="panel" hidden>
@@ -59,6 +63,18 @@
   <section id="mods" class="panel" hidden>
     <h2>Mods do servidor</h2>
     <div id="modsList" class="list"></div>
+  </section>
+
+  <section id="modrinth" class="panel" hidden>
+    <h2>Mods do Modrinth</h2>
+    <form id="mrForm" class="search">
+      <input id="mrQuery" class="field" placeholder="Buscar mods compatíveis com o servidor..." autocomplete="off" spellcheck="false">
+      <button type="submit" class="ghost sm">BUSCAR</button>
+    </form>
+    <p id="mrMsg" class="msg"></p>
+    <div id="mrList" class="list grow"></div>
+    <h3 class="sec">Instalados por você</h3>
+    <div id="mrInstalled" class="list short"></div>
   </section>
 
   <section id="config" class="panel" hidden>
@@ -82,12 +98,19 @@
 
   <section id="play" class="hero">
     <p class="eyebrow">Temporada final</p>
-    <h1><span>The Last</span><strong>DANCE</strong></h1>
+    <h1><span>The Last</span><strong>Dance</strong></h1>
     <p class="sub">Uma última noite no servidor. Entre quando o salão abrir.</p>
     <div class="actions">
-      <button id="login" class="ghost">ENTRAR COM MICROSOFT</button>
-      <button id="play" class="play" disabled>JOGAR</button>
+      <button id="playBtn" class="play" disabled>JOGAR</button>
     </div>
+    <div id="accts" class="accts">
+      <button id="login" class="ghost">ENTRAR COM MICROSOFT</button>
+      <button id="offlineBtn" class="ghost">ENTRAR OFFLINE</button>
+    </div>
+    <form id="offlineForm" class="offline" hidden>
+      <input id="offlineNick" class="field" maxlength="16" placeholder="Seu nick (3 a 16: letras, números, _)" autocomplete="off" spellcheck="false">
+      <button type="submit" class="ghost sm">CONFIRMAR</button>
+    </form>
     <div id="barwrap" class="bar" hidden><div id="bar"></div></div>
     <p id="msg" class="msg"></p>
   </section>
