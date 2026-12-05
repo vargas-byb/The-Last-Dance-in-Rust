@@ -133,8 +133,8 @@ pub fn logout(app: &AppHandle) -> Result<(), String> {
 pub async fn login(app: &AppHandle, client: &reqwest::Client) -> Result<PublicAccount, String> {
     let link: Url = microsoft::create_link()
         .map_err(|e| e.to_string())?
-        .parse()
-        .map_err(|e: url::ParseError| e.to_string())?;
+        .parse::<Url>()
+        .map_err(|e| e.to_string())?;
 
     let (tx, rx) = tokio::sync::oneshot::channel::<String>();
     let tx = Arc::new(Mutex::new(Some(tx)));
